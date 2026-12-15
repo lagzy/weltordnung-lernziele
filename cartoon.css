@@ -188,6 +188,7 @@ body[data-view="cartoon"] .site-footer {
 /* ---------- Player-Rahmen ---------- */
 
 .toon-player {
+  position: relative;
   overflow: hidden;
   border: 3px solid #1b2732;
   border-radius: 24px;
@@ -198,23 +199,55 @@ body[data-view="cartoon"] .site-footer {
 .toon-stage {
   position: relative;
   overflow: hidden;
-  background: #1b2732;
+  aspect-ratio: 16 / 9;
+  background: #fff7e6;
+}
+
+/* Die ganze Filmwelt liegt als langer Streifen in der Bühne;
+   die Kamera fährt per transform kontinuierlich von Kapitel zu Kapitel. */
+.toon-scenes {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: 1200%;
+  height: 100%;
+  will-change: transform;
 }
 
 .toon-scene {
-  display: none;
-}
-
-.toon-scene.is-active {
-  display: block;
+  position: relative;
+  flex: 0 0 calc(100% / var(--toon-count, 12));
+  width: calc(100% / var(--toon-count, 12));
+  height: 100%;
+  overflow: hidden;
 }
 
 .toon-art {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
+  height: 100%;
   background: #fff7e6;
+  transform-origin: center;
+}
+
+.toon-scene.is-active .toon-art {
+  animation: toon-camera var(--cam-dur, 9600ms) cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.toon-scene:nth-child(odd) .toon-art {
+  --cam-x: -4px;
+  --cam-y: -3px;
+}
+
+.toon-scene:nth-child(even) .toon-art {
+  --cam-x: 4px;
+  --cam-y: -3px;
+}
+
+@keyframes toon-camera {
+  0% { transform: scale(1) translate(0, 0); }
+  100% { transform: scale(1.032) translate(var(--cam-x, -4px), var(--cam-y, -3px)); }
 }
 
 .toon-art text {
@@ -571,9 +604,195 @@ body[data-view="cartoon"] .site-footer {
   line-height: 1.3;
 }
 
+/* ---------- Film-Caption ---------- */
+
+.toon-caption {
+  min-height: 212px;
+  padding: 15px 22px 17px;
+}
+
+.toon-caption.is-changing .toon-scene-tag {
+  animation: toon-tag-in 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.toon-caption.is-changing .toon-scene-title {
+  animation: toon-title-in 0.48s cubic-bezier(0.22, 1.3, 0.4, 1) 0.05s both;
+}
+
+.toon-caption.is-changing .toon-line {
+  animation: toon-line-in 0.38s ease-out both;
+}
+
+.toon-caption.is-changing .toon-line:nth-of-type(1) {
+  animation-delay: 0.1s;
+}
+
+.toon-caption.is-changing .toon-line:nth-of-type(2) {
+  animation-delay: 0.18s;
+}
+
+.toon-caption.is-changing .toon-line:nth-of-type(3) {
+  animation-delay: 0.26s;
+}
+
+/* ---------- Zentraler Play/Pause-Button wie im Videoplayer ---------- */
+
+.toon-center-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+  display: grid;
+  width: 78px;
+  height: 78px;
+  padding: 0;
+  place-items: center;
+  border: 4px solid #1b2732;
+  border-radius: 50%;
+  background: #f4b942;
+  color: #1b2732;
+  box-shadow: 0 6px 0 #1b2732, 0 14px 24px rgba(27, 39, 50, 0.28);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.2s ease, transform 0.2s ease, background 0.15s ease;
+}
+
+.toon-center-btn:hover,
+.toon-center-btn:focus-visible {
+  background: #ffd46b;
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.06);
+}
+
+.toon-center-btn:focus-visible {
+  outline: 3px solid #fff7e6;
+  outline-offset: 4px;
+}
+
+.toon-center-btn:active {
+  transform: translate(-50%, -50%) scale(0.95);
+}
+
+.toon-center-btn.is-playing {
+  opacity: 0.32;
+}
+
+.toon-center-btn.is-playing:hover,
+.toon-center-btn.is-playing:focus-visible {
+  opacity: 1;
+}
+
+.toon-center-btn.is-paused {
+  opacity: 1;
+}
+
+.toon-center-icon {
+  display: none;
+  width: 38px;
+  height: 38px;
+  fill: currentColor;
+  stroke: none;
+  pointer-events: none;
+}
+
+.toon-center-btn.is-playing .toon-center-icon--pause,
+.toon-center-btn.is-paused .toon-center-icon--play {
+  display: block;
+}
+
+/* ---------- Spulbalken ---------- */
+
+.toon-scrubbar {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 11px 16px 13px;
+  border-top: 3px solid #1b2732;
+  background: #1b2732;
+}
+
+.toon-scrubber {
+  --progress: 0%;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.toon-scrubber::-webkit-slider-runnable-track {
+  height: 14px;
+  border: 2.5px solid #fff7e6;
+  border-radius: 999px;
+  background: linear-gradient(to right, #f4b942 0 var(--progress), #35444f var(--progress) 100%);
+}
+
+.toon-scrubber::-webkit-slider-thumb {
+  width: 30px;
+  height: 30px;
+  margin-top: -10.5px;
+  border: 3px solid #1b2732;
+  border-radius: 50%;
+  background: #e4573f;
+  box-shadow: 2px 2px 0 #fff7e6;
+  -webkit-appearance: none;
+  cursor: grab;
+}
+
+.toon-scrubber::-webkit-slider-thumb:active {
+  cursor: grabbing;
+}
+
+.toon-scrubber::-moz-range-track {
+  height: 14px;
+  border: 2.5px solid #fff7e6;
+  border-radius: 999px;
+  background: linear-gradient(to right, #f4b942 0 var(--progress), #35444f var(--progress) 100%);
+}
+
+.toon-scrubber::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border: 3px solid #1b2732;
+  border-radius: 50%;
+  background: #e4573f;
+  box-shadow: 2px 2px 0 #fff7e6;
+  cursor: grab;
+}
+
+.toon-scrubber::-moz-range-progress {
+  height: 0;
+  background: transparent;
+}
+
+.toon-scrubber:focus-visible {
+  border-radius: 999px;
+  outline: 3px solid #f4b942;
+  outline-offset: 3px;
+}
+
+.toon-time {
+  flex: 0 0 auto;
+  min-width: 84px;
+  color: #fff7e6;
+  font-family: "Baloo 2", "Comic Sans MS", "Chalkboard SE", cursive;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  text-align: right;
+  white-space: nowrap;
+}
+
 /* ---------- SVG-Animationen ---------- */
 
-.toon-scene [class*="anim-"] {
+.toon-scene [class*="anim-"],
+.toon-scene [class*="mv-"] {
   transform-box: fill-box;
   transform-origin: center;
 }
@@ -878,12 +1097,74 @@ body[data-view="cartoon"] .site-footer {
 
 /* ---------- Bewegungen reduzieren ---------- */
 
+@media (max-width: 720px) {
+  .toon-caption {
+    min-height: 196px;
+    padding: 13px 15px 15px;
+  }
+
+  .toon-caption .toon-scene-title {
+    font-size: clamp(1.7rem, 7.4vw, 2.3rem);
+  }
+
+  .toon-caption .toon-line {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  .toon-caption .toon-line--compact {
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+
+  .toon-center-btn {
+    width: 62px;
+    height: 62px;
+    border-width: 3.5px;
+    box-shadow: 0 4px 0 #1b2732, 0 10px 18px rgba(27, 39, 50, 0.25);
+  }
+
+  .toon-center-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .toon-scrubbar {
+    gap: 9px;
+    padding: 10px 12px 12px;
+  }
+
+  .toon-time {
+    min-width: 72px;
+    font-size: 12px;
+  }
+
+  .toon-scrubber::-webkit-slider-thumb {
+    width: 26px;
+    height: 26px;
+    margin-top: -8.5px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .toon-scene.is-active [class*="anim-"],
+  .toon-scene.is-active .toon-art,
   .toon-scene.is-active .toon-scene-tag,
   .toon-scene.is-active .toon-scene-title,
-  .toon-scene.is-active .toon-line {
+  .toon-scene.is-active .toon-line,
+  .toon-caption.is-changing .toon-scene-tag,
+  .toon-caption.is-changing .toon-scene-title,
+  .toon-caption.is-changing .toon-line,
+  .toon-wipe.is-wiping {
     animation: none !important;
+  }
+
+  .toon-center-btn {
+    transition: none;
+  }
+
+  .toon-wipe {
+    display: none;
   }
 
   .toon-btn,

@@ -904,41 +904,29 @@
         <header class="lesson-head cartoon-head">
           <div class="lesson-topline">
             <span class="eyebrow">Cartoon</span>
-            <span class="pill">12 Szenen · ohne Ton</span>
+            <span class="pill">Ein Film · ohne Ton</span>
           </div>
           <h2 id="cartoon-title">Geschichte als Cartoon.</h2>
-          <p class="cartoon-lead">Alle 12 Lernziele als animierter Zeichentrickfilm. Kein Ton – nur Bilder, Text und Farbe. Drück auf Play oder spring direkt zu einer Szene.</p>
+          <p class="cartoon-lead">Alle 12 Lernziele in einem durchgehenden Zeichentrickfilm. Kein Ton – nur Bilder, Text und Farbe. Play in der Mitte, Spulen unten.</p>
         </header>
 
         <div class="toon-player" id="toon-player">
           <div class="toon-stage" id="toon-stage">
             <div class="toon-scenes" id="toon-scenes"></div>
-            <div class="toon-paused-badge" id="toon-paused-badge" hidden>Pause</div>
+            <button class="toon-center-btn" type="button" id="toon-toggle" aria-label="Film abspielen">
+              <svg class="toon-center-icon toon-center-icon--play" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                <path d="M22 11 L53 32 L22 53 Z"/>
+              </svg>
+              <svg class="toon-center-icon toon-center-icon--pause" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+                <rect x="15" y="11" width="13" height="42" rx="4"/>
+                <rect x="36" y="11" width="13" height="42" rx="4"/>
+              </svg>
+            </button>
           </div>
-          <div class="toon-controlbar">
-            <div class="toon-controls-primary">
-              <button class="toon-btn toon-btn--play" type="button" id="toon-play" aria-label="Cartoon abspielen">
-                <span id="toon-play-icon" aria-hidden="true">▶</span>
-                <span id="toon-play-label">Play</span>
-              </button>
-              <button class="toon-btn toon-btn--icon" type="button" id="toon-prev" aria-label="Vorherige Szene">←</button>
-              <button class="toon-btn toon-btn--icon" type="button" id="toon-next" aria-label="Nächste Szene">→</button>
-              <button class="toon-btn toon-btn--restart" type="button" id="toon-restart" aria-label="Cartoon neu starten">↺ Neu</button>
-            </div>
-            <div class="toon-status" aria-live="polite">
-              <span class="toon-status-label" id="toon-scene-label">Szene 1 / 12</span>
-              <span class="toon-status-name" id="toon-scene-name">1945: Alles anders!</span>
-            </div>
-          </div>
-          <div class="toon-progress-wrap">
-            <div class="toon-progress" id="toon-progress" role="progressbar" aria-label="Cartoon-Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-              <span id="toon-progress-fill"></span>
-            </div>
-            <div class="toon-dots" id="toon-dots" role="group" aria-label="Szene auswählen"></div>
-            <div class="toon-bottom-row">
-              <p class="toon-hint">Kein Ton nötig – die Bilder erzählen alles.</p>
-              <a class="toon-btn toon-btn--test" href="#test" data-view="test">Zum Test →</a>
-            </div>
+          <div class="toon-bubble toon-caption" id="toon-caption" aria-live="polite"></div>
+          <div class="toon-scrubbar">
+            <input class="toon-scrubber" id="toon-scrubber" type="range" min="0" max="1000" step="1" value="0" aria-label="Filmfortschritt">
+            <span class="toon-time" id="toon-time" aria-hidden="true">0:00 / 1:48</span>
           </div>
         </div>
       </section>
@@ -973,6 +961,7 @@
   <div id="live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
   <script src="app.js"></script>
   <script src="cartoon-scenes.js"></script>
+  <script src="cartoon-motion.js"></script>
   <script src="cartoon.js"></script>
 </body>
 </html>

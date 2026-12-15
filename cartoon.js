@@ -12,281 +12,291 @@
   const scenes = Array.from(root.querySelectorAll('.toon-scene'));
   if (!scenes.length) return;
 
-  const DURATIONS = [10500, 11000, 10500, 11000, 11000, 11500, 13000, 10500, 10500, 11000, 11500, 9500];
   const COUNT = scenes.length;
-  const scenesTitles = scenes.map(function (scene, i) {
-    const title = scene.querySelector('.toon-scene-title');
-    return title ? title.textContent.trim() : 'Szene ' + (i + 1);
-  });
+
+  /* Ein durchgehender Film:
+     - 9 Sekunden pro Kapitel, davon 6.6s Kamera-Halt und 2.4s Schwenk zum nächsten Kapitel.
+     - Jede Szene ist eine Zone in einer langen Bildwelt, die Kamera fährt kontinuierlich durch.
+     - Alle Animationen werden über eine Master-Uhr gesteuert und sind dadurch spulbar. */
+  const SLOT = 9000;
+  const TRAVEL = 2400;
+  const HOLD = SLOT - TRAVEL;
+  const LEAD = 1200;
+  const LOCAL_DURATION = 9600;
+  const DRIFT = 0.035;
+  const TOTAL = COUNT * SLOT;
 
   const stage = document.getElementById('toon-stage');
-  const sceneLabel = document.getElementById('toon-scene-label');
-  const sceneName = document.getElementById('toon-scene-name');
-  const playButton = document.getElementById('toon-play');
-  const playIcon = document.getElementById('toon-play-icon');
-  const playLabel = document.getElementById('toon-play-label');
-  const prevButton = document.getElementById('toon-prev');
-  const nextButton = document.getElementById('toon-next');
-  const restartButton = document.getElementById('toon-restart');
-  const progress = document.getElementById('toon-progress');
-  const progressFill = document.getElementById('toon-progress-fill');
-  const dotsHost = document.getElementById('toon-dots');
-  const pausedBadge = document.getElementById('toon-paused-badge');
+  const toggle = document.getElementById('toon-toggle');
+  const caption = document.getElementById('toon-caption');
+  const scrubber = document.getElementById('toon-scrubber');
+  const timeLabel = document.getElementById('toon-time');
   const reducedQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 
-  if (!stage || !playButton || !progressFill) return;
+  if (!stage || !scenesHost || !toggle || !scrubber) return;
 
-  let index = 0;
-  let playing = false;
-  let elapsed = 0;
-  let startedAt = 0;
-  let sceneTimer = null;
-  let progressTimer = null;
-  let entered = false;
-  let hasStarted = false;
-  let complete = false;
-  const dots = [];
+  scenesHost.style.width = (COUNT * 100) + '%';
+  scenesHost.style.setProperty('--toon-count', String(COUNT));
 
-  function durationFor(i) {
-    return DURATIONS[i] || 10000;
-  }
-
-  function clearTimers() {
-    if (sceneTimer !== null) {
-      window.clearTimeout(sceneTimer);
-      sceneTimer = null;
-    }
-    if (progressTimer !== null) {
-      window.clearInterval(progressTimer);
-      progressTimer = null;
-    }
-  }
-
-  function updatePlayButton() {
-    if (playing) {
-      if (playIcon) playIcon.textContent = '❚❚';
-      if (playLabel) playLabel.textContent = 'Pause';
-      playButton.setAttribute('aria-label', 'Cartoon pausieren');
-    } else if (complete) {
-      if (playIcon) playIcon.textContent = '↺';
-      if (playLabel) playLabel.textContent = 'Nochmal';
-      playButton.setAttribute('aria-label', 'Cartoon von vorne abspielen');
-    } else {
-      if (playIcon) playIcon.textContent = '▶';
-      if (playLabel) playLabel.textContent = 'Play';
-      playButton.setAttribute('aria-label', 'Cartoon abspielen');
-    }
-  }
-
-  function updateBadge() {
-    if (!pausedBadge) return;
-    if (complete) {
-      pausedBadge.hidden = false;
-      pausedBadge.textContent = 'Fertig!';
-    } else if (!playing && hasStarted && entered) {
-      pausedBadge.hidden = false;
-      pausedBadge.textContent = 'Pause';
-    } else {
-      pausedBadge.hidden = true;
-      pausedBadge.textContent = '';
-    }
-  }
-
-  function currentElapsed() {
-    const dur = durationFor(index);
-    const value = playing ? elapsed + (performance.now() - startedAt) : elapsed;
-    return Math.max(0, Math.min(dur, value));
-  }
-
-  function updateProgress() {
-    const dur = durationFor(index);
-    const withinScene = currentElapsed() / dur;
-    const percent = complete ? 100 : ((index + withinScene) / COUNT) * 100;
-    progressFill.style.width = percent.toFixed(2) + '%';
-    progress.setAttribute('aria-valuenow', String(Math.round(percent)));
-  }
-
-  function updateLabels() {
-    if (sceneLabel) sceneLabel.textContent = 'Szene ' + (index + 1) + ' / ' + COUNT;
-    if (sceneName) sceneName.textContent = scenesTitles[index];
-    dots.forEach(function (dot, i) {
-      const active = i === index;
-      dot.classList.toggle('is-active', active);
-      if (active) dot.setAttribute('aria-current', 'true');
-      else dot.removeAttribute('aria-current');
-    });
-  }
-
-  function finish() {
-    clearTimers();
-    playing = false;
-    complete = true;
-    elapsed = durationFor(index);
-    stage.classList.add('is-paused');
-    updatePlayButton();
-    updateBadge();
-    updateProgress();
-  }
-
-  function handleSceneEnd() {
-    if (!playing) return;
-    if (index < COUNT - 1) {
-      selectScene(index + 1, true);
-    } else {
-      finish();
-    }
-  }
-
-  function scheduleSceneEnd(remaining) {
-    if (sceneTimer !== null) window.clearTimeout(sceneTimer);
-    sceneTimer = window.setTimeout(handleSceneEnd, Math.max(0, remaining));
-  }
-
-  function startProgressLoop() {
-    if (progressTimer !== null) window.clearInterval(progressTimer);
-    progressTimer = window.setInterval(updateProgress, 100);
-  }
-
-  function play() {
-    if (playing) return;
-    if (complete) {
-      selectScene(0, true);
-      return;
-    }
-    const dur = durationFor(index);
-    if (elapsed >= dur) elapsed = 0;
-    playing = true;
-    hasStarted = true;
-    startedAt = performance.now() - elapsed;
-    stage.classList.remove('is-paused');
-    scheduleSceneEnd(dur - elapsed);
-    startProgressLoop();
-    updatePlayButton();
-    updateBadge();
-    updateProgress();
-  }
-
-  function pause() {
-    if (!playing) {
-      updateBadge();
-      return;
-    }
-    elapsed = currentElapsed();
-    playing = false;
-    clearTimers();
-    stage.classList.add('is-paused');
-    updatePlayButton();
-    updateBadge();
-    updateProgress();
-  }
-
-  function selectScene(nextIndex, autoplay) {
-    clearTimers();
-    index = ((nextIndex % COUNT) + COUNT) % COUNT;
-    elapsed = 0;
-    playing = false;
-    complete = false;
-
-    /* Erst entfernen, dann Reflow erzwingen: so starten die CSS-Animationen neu. */
-    scenes.forEach(function (scene, i) {
-      scene.classList.remove('is-active');
-      scene.setAttribute('aria-hidden', i === index ? 'false' : 'true');
-    });
-    void stage.offsetWidth;
-    scenes[index].classList.add('is-active');
-
-    stage.classList.remove('is-paused');
-    updateLabels();
-    updatePlayButton();
-    updateBadge();
-    updateProgress();
-
-    if (autoplay) {
-      play();
-    }
-  }
-
-  function manualSelect(nextIndex) {
-    selectScene(nextIndex, !reducedQuery.matches);
-  }
-
-  function buildDots() {
-    if (!dotsHost) return;
-    dotsHost.innerHTML = '';
-    scenes.forEach(function (scene, i) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'toon-dot';
-      button.textContent = String(i + 1);
-      button.setAttribute('aria-label', 'Szene ' + (i + 1) + ' von ' + COUNT + ': ' + scenesTitles[i]);
-      button.addEventListener('click', function () {
-        manualSelect(i);
-      });
-      dotsHost.appendChild(button);
-      dots.push(button);
-    });
-  }
-
-  function enter() {
-    entered = true;
-    if (reducedQuery.matches) {
-      selectScene(complete ? 0 : index, false);
-    } else {
-      selectScene(complete ? 0 : index, true);
-    }
-  }
-
-  function leave() {
-    entered = false;
-    if (playing) {
-      elapsed = currentElapsed();
-      playing = false;
-      clearTimers();
-      stage.classList.add('is-paused');
-    }
-    updatePlayButton();
-    updateBadge();
-  }
-
-  playButton.addEventListener('click', function () {
-    if (playing) pause();
-    else play();
+  const captions = scenes.map(function (scene) {
+    const bubble = scene.querySelector('.toon-bubble');
+    const html = bubble ? bubble.innerHTML : '';
+    scene.classList.add('is-active');
+    scene.setAttribute('aria-hidden', 'false');
+    if (bubble) bubble.remove();
+    return html;
   });
 
-  if (prevButton) {
-    prevButton.addEventListener('click', function () {
-      manualSelect(index - 1);
+  /* WAAPI-Bewegungen aller Zonen anlegen. Die CSS-Animationen kommen beim ersten
+     sichtbaren Betreten dazu, weil der Browser sie erst dann erzeugt. */
+  const motionBanks = [];
+  const sceneAnimations = [];
+  for (let i = 0; i < COUNT; i++) {
+    const motion = (!reducedQuery.matches && window.ToonMotion)
+      ? (window.ToonMotion.create(scenes[i], i, LOCAL_DURATION) || [])
+      : [];
+    motion.forEach(function (animation) {
+      try { animation.pause(); } catch (error) { /* ignore */ }
     });
+    motionBanks.push(motion);
+    sceneAnimations.push(motion.slice());
   }
 
-  if (nextButton) {
-    nextButton.addEventListener('click', function () {
-      manualSelect(index + 1);
-    });
+  let elapsed = 0;
+  let playing = false;
+  let rafId = null;
+  let lastFrame = 0;
+  let scrubbing = false;
+  let captionIndex = -1;
+  let captured = false;
+
+  function clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value));
   }
 
-  if (restartButton) {
-    restartButton.addEventListener('click', function () {
-      manualSelect(0);
-    });
+  function easeInOut(t) {
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   }
 
-  root.addEventListener('keydown', function (event) {
-    if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      manualSelect(index - 1);
-    } else if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      manualSelect(index + 1);
+  function formatTime(ms) {
+    const totalSeconds = Math.max(0, Math.round(ms / 1000));
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
+  }
+
+  function cameraAt(t) {
+    if (t <= 0) return 0;
+    if (t >= TOTAL) return COUNT - 1;
+    const chapter = Math.min(COUNT - 1, Math.floor(t / SLOT));
+    const within = t - chapter * SLOT;
+
+    /* Letztes Kapitel: sanft bis ganz ans Ende gleiten. */
+    if (chapter === COUNT - 1) {
+      return chapter - DRIFT + DRIFT * clamp(within / SLOT, 0, 1);
     }
+
+    /* Während des Haltens driftet die Kamera langsam weiter,
+       danach schwenkt sie ohne Schnitt ins nächste Kapitel. */
+    if (within <= HOLD) {
+      const start = chapter === 0 ? 0 : chapter - DRIFT;
+      const end = chapter + DRIFT;
+      return start + (end - start) * easeInOut(clamp(within / HOLD, 0, 1));
+    }
+
+    const from = chapter + DRIFT;
+    const to = chapter + 1 - DRIFT;
+    return from + (to - from) * easeInOut(clamp((within - HOLD) / TRAVEL, 0, 1));
+  }
+
+  function sceneStart(i) {
+    return i === 0 ? 0 : i * SLOT - LEAD;
+  }
+
+  function localTimeFor(i) {
+    return Math.max(0, elapsed - sceneStart(i));
+  }
+
+  function setSceneTime(i, t) {
+    const list = sceneAnimations[i];
+    for (let j = 0; j < list.length; j++) {
+      try { list[j].currentTime = t; } catch (error) { /* ignore */ }
+    }
+  }
+
+  function captureAnimations() {
+    void root.offsetWidth;
+    for (let i = 0; i < COUNT; i++) {
+      const scene = scenes[i];
+      const live = scene.getAnimations ? scene.getAnimations({ subtree: true }) : [];
+      const unique = new Set(live);
+      const bank = motionBanks[i] || [];
+      for (let j = 0; j < bank.length; j++) unique.add(bank[j]);
+      const list = Array.from(unique);
+      for (let j = 0; j < list.length; j++) {
+        try { list[j].pause(); } catch (error) { /* ignore */ }
+      }
+      sceneAnimations[i] = list;
+      const t = localTimeFor(i);
+      for (let j = 0; j < list.length; j++) {
+        try { list[j].currentTime = t; } catch (error) { /* ignore */ }
+      }
+    }
+    captured = true;
+  }
+
+  function showCaption(i) {
+    if (i === captionIndex || !caption) return;
+    captionIndex = i;
+    caption.innerHTML = captions[i];
+    caption.classList.remove('is-changing');
+    void caption.offsetWidth;
+    caption.classList.add('is-changing');
+  }
+
+  function isEnded() {
+    return elapsed >= TOTAL - 1;
+  }
+
+  function updateToggle() {
+    toggle.classList.toggle('is-playing', playing);
+    toggle.classList.toggle('is-paused', !playing);
+    toggle.setAttribute('aria-label', playing ? 'Film pausieren' : (isEnded() ? 'Film von vorne abspielen' : 'Film abspielen'));
+  }
+
+  function render(full) {
+    const cam = cameraAt(elapsed);
+    scenesHost.style.transform = 'translate3d(' + (-cam / COUNT * 100) + '%, 0, 0)';
+
+    if (full) {
+      for (let i = 0; i < COUNT; i++) setSceneTime(i, localTimeFor(i));
+    } else {
+      const from = Math.max(0, Math.floor(cam));
+      const to = Math.min(COUNT - 1, Math.ceil(cam));
+      for (let i = from; i <= to; i++) setSceneTime(i, localTimeFor(i));
+    }
+
+    showCaption(clamp(Math.round(cam), 0, COUNT - 1));
+
+    const fraction = clamp(elapsed / TOTAL, 0, 1);
+    if (!scrubbing) scrubber.value = String(Math.round(fraction * 1000));
+    scrubber.style.setProperty('--progress', (fraction * 100).toFixed(2) + '%');
+    scrubber.setAttribute('aria-valuetext', formatTime(elapsed) + ' von ' + formatTime(TOTAL));
+    if (timeLabel) timeLabel.textContent = formatTime(elapsed) + ' / ' + formatTime(TOTAL);
+    updateToggle();
+  }
+
+  function frame(now) {
+    if (!playing) return;
+    if (!lastFrame) lastFrame = now;
+    const delta = Math.min(now - lastFrame, 250);
+    lastFrame = now;
+    if (!scrubbing) {
+      elapsed = Math.min(TOTAL, elapsed + delta);
+      if (elapsed >= TOTAL) {
+        elapsed = TOTAL;
+        playing = false;
+        rafId = null;
+        render(true);
+        return;
+      }
+    }
+    render(false);
+    rafId = window.requestAnimationFrame(frame);
+  }
+
+  function playMovie() {
+    if (playing) return;
+    if (isEnded()) elapsed = 0;
+    if (!captured) captureAnimations();
+    render(true);
+    playing = true;
+    lastFrame = 0;
+    if (rafId === null) rafId = window.requestAnimationFrame(frame);
+    updateToggle();
+  }
+
+  function pauseMovie() {
+    if (!playing) return;
+    playing = false;
+    if (rafId !== null) {
+      window.cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    updateToggle();
+  }
+
+  function seek(ms) {
+    elapsed = clamp(ms, 0, TOTAL);
+    if (!captured) captureAnimations();
+    render(true);
+  }
+
+  toggle.addEventListener('click', function () {
+    if (playing) pauseMovie();
+    else playMovie();
+  });
+
+  scrubber.addEventListener('pointerdown', function () {
+    scrubbing = true;
+  });
+
+  scrubber.addEventListener('input', function () {
+    seek((Number(scrubber.value) / 1000) * TOTAL);
+  });
+
+  scrubber.addEventListener('change', function () {
+    scrubbing = false;
+  });
+
+  window.addEventListener('pointerup', function () {
+    if (scrubbing) {
+      scrubbing = false;
+      if (playing) lastFrame = performance.now();
+    }
+  });
+
+  window.addEventListener('pointercancel', function () {
+    scrubbing = false;
   });
 
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && playing) pause();
+    if (document.hidden) pauseMovie();
   });
 
-  buildDots();
-  selectScene(0, false);
+  root.addEventListener('keydown', function (event) {
+    const target = event.target;
+    if (target && target.closest && target.closest('input, button, a')) return;
+    if (event.key === ' ' || event.key === 'k') {
+      event.preventDefault();
+      if (playing) pauseMovie();
+      else playMovie();
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      seek(elapsed - 5000);
+    } else if (event.key === 'ArrowRight') {
+      event.preventDefault();
+      seek(elapsed + 5000);
+    }
+  });
+
+  function enter() {
+    captureAnimations();
+    if (reducedQuery.matches) {
+      render(true);
+      return;
+    }
+    if (isEnded()) elapsed = 0;
+    render(true);
+    playMovie();
+  }
+
+  function leave() {
+    pauseMovie();
+    captured = false;
+  }
+
+  render(true);
 
   if (document.body.dataset.view === 'cartoon' || window.location.hash === '#cartoon') {
     enter();
@@ -295,7 +305,8 @@
   window.Toon = {
     enter: enter,
     leave: leave,
-    play: play,
-    pause: pause
+    play: playMovie,
+    pause: pauseMovie,
+    seek: seek
   };
 })();
