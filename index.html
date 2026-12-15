@@ -7,6 +7,7 @@
   <meta name="theme-color" content="#f3eee4">
   <title>Weltordnung im Wandel – Lernziele Geschichte</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="cartoon.css">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
@@ -58,6 +59,7 @@
         <a class="nav-item" href="#ziel-10" data-view="ziel-10"><span class="nav-number">10</span><span class="nav-label">Globalisierung</span><span class="nav-dot" aria-hidden="true"></span></a>
         <a class="nav-item" href="#ziel-11" data-view="ziel-11"><span class="nav-number">11</span><span class="nav-label">Flucht und UNHCR</span><span class="nav-dot" aria-hidden="true"></span></a>
         <a class="nav-item" href="#ziel-12" data-view="ziel-12"><span class="nav-number">12</span><span class="nav-label">1945 bis heute</span><span class="nav-dot" aria-hidden="true"></span></a>
+        <a class="nav-item nav-item--toon" href="#cartoon" data-view="cartoon"><span class="nav-number" aria-hidden="true">▶</span><span class="nav-label">Cartoon ansehen</span><span class="nav-dot" aria-hidden="true"></span></a>
         <a class="nav-item nav-item--test" href="#test" data-view="test"><span class="nav-number">15</span><span class="nav-label">Test machen</span><span class="nav-dot" aria-hidden="true"></span></a>
       </nav>
 
@@ -82,6 +84,7 @@
         <a href="#ziel-10" data-view="ziel-10"><span>10</span>Global</a>
         <a href="#ziel-11" data-view="ziel-11"><span>11</span>Flucht</a>
         <a href="#ziel-12" data-view="ziel-12"><span>12</span>Heute</a>
+        <a href="#cartoon" data-view="cartoon"><span>▶</span>Cartoon</a>
         <a href="#test" data-view="test"><span>15</span>Test</a>
       </nav>
 
@@ -897,6 +900,49 @@
         </footer>
       </section>
 
+      <section class="cartoon" id="cartoon" aria-labelledby="cartoon-title" hidden>
+        <header class="lesson-head cartoon-head">
+          <div class="lesson-topline">
+            <span class="eyebrow">Cartoon</span>
+            <span class="pill">12 Szenen · ohne Ton</span>
+          </div>
+          <h2 id="cartoon-title">Geschichte als Cartoon.</h2>
+          <p class="cartoon-lead">Alle 12 Lernziele als animierter Zeichentrickfilm. Kein Ton – nur Bilder, Text und Farbe. Drück auf Play oder spring direkt zu einer Szene.</p>
+        </header>
+
+        <div class="toon-player" id="toon-player">
+          <div class="toon-stage" id="toon-stage">
+            <div class="toon-scenes" id="toon-scenes"></div>
+            <div class="toon-paused-badge" id="toon-paused-badge" hidden>Pause</div>
+          </div>
+          <div class="toon-controlbar">
+            <div class="toon-controls-primary">
+              <button class="toon-btn toon-btn--play" type="button" id="toon-play" aria-label="Cartoon abspielen">
+                <span id="toon-play-icon" aria-hidden="true">▶</span>
+                <span id="toon-play-label">Play</span>
+              </button>
+              <button class="toon-btn toon-btn--icon" type="button" id="toon-prev" aria-label="Vorherige Szene">←</button>
+              <button class="toon-btn toon-btn--icon" type="button" id="toon-next" aria-label="Nächste Szene">→</button>
+              <button class="toon-btn toon-btn--restart" type="button" id="toon-restart" aria-label="Cartoon neu starten">↺ Neu</button>
+            </div>
+            <div class="toon-status" aria-live="polite">
+              <span class="toon-status-label" id="toon-scene-label">Szene 1 / 12</span>
+              <span class="toon-status-name" id="toon-scene-name">1945: Alles anders!</span>
+            </div>
+          </div>
+          <div class="toon-progress-wrap">
+            <div class="toon-progress" id="toon-progress" role="progressbar" aria-label="Cartoon-Fortschritt" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <span id="toon-progress-fill"></span>
+            </div>
+            <div class="toon-dots" id="toon-dots" role="group" aria-label="Szene auswählen"></div>
+            <div class="toon-bottom-row">
+              <p class="toon-hint">Kein Ton nötig – die Bilder erzählen alles.</p>
+              <a class="toon-btn toon-btn--test" href="#test" data-view="test">Zum Test →</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="quiz" id="test" aria-labelledby="test-title" hidden>
         <header class="lesson-head">
           <div class="lesson-topline">
@@ -926,5 +972,7 @@
 
   <div id="live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
   <script src="app.js"></script>
+  <script src="cartoon-scenes.js"></script>
+  <script src="cartoon.js"></script>
 </body>
 </html>

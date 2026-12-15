@@ -885,6 +885,8 @@
   });
   const quizSection = $('#test');
   if (quizSection) views.set('test', quizSection);
+  const cartoonSection = $('#cartoon');
+  if (cartoonSection) views.set('cartoon', cartoonSection);
 
   let currentView = DEFAULT_VIEW;
 
@@ -930,6 +932,11 @@
     }
 
     if (viewId === 'test') ensureQuiz();
+
+    if (window.Toon) {
+      if (viewId === 'cartoon') window.Toon.enter();
+      else window.Toon.leave();
+    }
 
     if (settings.focus) {
       window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
