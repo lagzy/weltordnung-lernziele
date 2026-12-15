@@ -154,7 +154,7 @@
       ],
       correct: 0,
       explanation:
-        '1945 ist mehr als das Kriegsende: Die USA und die UdSSR wurden Supermächte, Europa und Deutschland wurden geteilt, die UNO entstand, das Atomzeitalter begann und die Entkolonialisierung gewann an Fahrt.'
+        '1945: Kriegsende, USA und UdSSR als Supermächte, Teilung Europas, UNO, Atomzeitalter und Beginn der Entkolonialisierung.'
     },
     {
       id: 'q2',
@@ -169,7 +169,7 @@
       ],
       correct: 0,
       explanation:
-        'Die fünf ständigen Mitglieder sind USA, Grossbritannien, Frankreich, Russland (früher UdSSR) und China. Jedes hat ein Vetorecht. Dazu kommen zehn nichtständige Mitglieder, die für zwei Jahre gewählt werden.'
+        'Die fünf ständigen Mitglieder mit Veto: USA, Grossbritannien, Frankreich, Russland (früher UdSSR) und China. Dazu kommen 10 nichtständige für zwei Jahre.'
     },
     {
       id: 'q3',
@@ -184,7 +184,7 @@
       ],
       correct: 0,
       explanation:
-        'In der Generalversammlung sitzen alle 193 Staaten mit je einer Stimme. Der Sicherheitsrat hat 15 Mitglieder: 5 ständige mit Veto und 10 nichtständige für zwei Jahre. Der Generalsekretär wird von der Generalversammlung auf Vorschlag des Sicherheitsrats gewählt. Die UNO hat keine eigene Armee; Mitgliedstaaten stellen Blauhelme.'
+        'Generalversammlung: 193 Staaten, je 1 Stimme. Sicherheitsrat: 5 ständige mit Veto + 10 nichtständige. Die UNO hat keine eigene Armee.'
     },
     {
       id: 'q4',
@@ -199,7 +199,7 @@
       ],
       correct: 0,
       explanation:
-        'Die USA fürchteten bei einer Invasion Japans hunderttausende eigene Tote und wollten den Krieg schnell beenden. Zugleich demonstrierte die Bombe die neue Macht. Die Abwürfe sind historisch umstritten: Auch der Kriegseintritt der UdSSR und die Schwäche Japans spielten eine Rolle.'
+        'Die USA wollten Japan schnell zur Kapitulation zwingen und eine Invasion mit hohen Verlusten vermeiden. Die Abwürfe sind bis heute umstritten.'
     },
     {
       id: 'q5',
@@ -214,7 +214,7 @@
       ],
       correct: 0,
       explanation:
-        'Hiroshima (6. August 1945) und Nagasaki (9. August 1945) trugen zum Kriegsende bei und begannen das Atomzeitalter. Die UdSSR testete 1949 ihre erste Atombombe, weitere Staaten folgten. Heute gibt es rund 12\'200 Atomwaffen; seit 1945 wurde keine mehr im Krieg eingesetzt.'
+        'Hiroshima und Nagasaki begannen das Atomzeitalter: Wettrüsten, Abschreckung und nukleare Bedrohung bis heute.'
     },
     {
       id: 'q6',
@@ -229,7 +229,7 @@
       ],
       correct: 0,
       explanation:
-        'Das Gleichgewicht beruhte auf Abschreckung: Wer zuerst schiesst, wird selbst vernichtet. Deshalb griff keine Supermacht direkt an. Der Frieden beruhte auf Angst – Stellvertreterkriege wie in Korea und Vietnam gingen weiter.'
+        'Beide Supermächte konnten die andere vernichten – wer zuerst schiesst, stirbt als Zweiter. Der Frieden beruhte auf Angst; Stellvertreterkriege gingen weiter.'
     },
     {
       id: 'q7',
@@ -246,7 +246,7 @@
       ],
       correct: [1, 2, 3],
       explanation:
-        'Der Kalte Krieg war kein direkter Krieg zwischen den Supermächten. Stattdessen gab es Wettrüsten, Propaganda, Spionage, Bündnisse und Stellvertreterkriege. Die NATO entstand 1949, der Warschauer Pakt 1955.'
+        'Kalter Krieg = kein direkter Krieg, sondern Wettrüsten, Stellvertreterkriege und zwei Blöcke: NATO (1949) gegen Warschauer Pakt (1955).'
     },
     {
       id: 'q8',
@@ -261,7 +261,7 @@
       ],
       correct: 0,
       explanation:
-        'Am 13. August 1961 riegelte die DDR die Grenze ab, um die Massenflucht zu stoppen. Gorbatschows Reformen (Glasnost, Perestroika) und der Verzicht auf sowjetische Gewalt ermutigten die Proteste. Am 9. November 1989 fiel die Mauer; am 3. Oktober 1990 wurde Deutschland wiedervereinigt.'
+        '13. August 1961: Die DDR riegelt Berlin ab. 1989 führen Proteste und Gorbatschows Verzicht auf Gewalt zum Mauerfall; 1990 zur Wiedervereinigung.'
     },
     {
       id: 'q9',
@@ -276,7 +276,7 @@
       ],
       correct: 0,
       explanation:
-        '13 Tage lang stand die Welt am Rand des Atomkriegs. Die USA verhängten eine Seeblockade und verhandelten geheim. Der Kompromiss: UdSSR-Raketen raus aus Kuba, US-Versprechen der Nicht-Invasion, geheimer Abzug der US-Jupiter-Raketen aus der Türkei. 1963 folgten der «heisse Draht» und ein begrenzter Atomteststopp-Vertrag.'
+        '13 Tage am Rand des Atomkriegs: Seeblockade und Geheimverhandlungen. UdSSR-Raketen raus aus Kuba, USA garantieren Nicht-Invasion und ziehen heimlich Jupiter-Raketen aus der Türkei ab.'
     },
     {
       id: 'q10',
@@ -293,7 +293,7 @@
         'Auflösung der UdSSR'
       ],
       explanation:
-        '1956 Ungarn-Aufstand, 1957 Sputnik 1, 1961 Mauerbau, 1962 Kubakrise, 1989 Mauerfall, 1991 Auflösung der UdSSR. Weitere wichtige Daten: 1968 Prager Frühling, 1975 Helsinki-Abschlussakte, 1979 Afghanistan, 1985 Gorbatschow, 1987 INF-Vertrag.'
+        '1956 Ungarn, 1957 Sputnik, 1961 Mauerbau, 1962 Kubakrise, 1989 Mauerfall, 1991 UdSSR-Ende. Weitere Daten: 1968 Prag, 1975 Helsinki, 1979 Afghanistan, 1985 Gorbatschow, 1987 INF.'
     },
     {
       id: 'q11',
@@ -308,7 +308,7 @@
       ],
       correct: 0,
       explanation:
-        'Entkolonialisierung heisst: Kolonien werden politisch unabhängig, z. B. Indien/Pakistan 1947, Ghana 1957, «Afrika-Jahr» 1960, Algerien 1962. Viele neue Staaten blieben wirtschaftlich abhängig: Rohstoffe gegen Industriegüter, Schulden, ungleicher Handel. Daraus entstand der Nord-Süd-Konflikt zwischen reichem Norden und ärmerem Süden.'
+        'Entkolonialisierung = politische Unabhängigkeit (Indien/Pakistan 1947, Ghana 1957, Afrika-Jahr 1960, Algerien 1962). Viele Staaten blieben wirtschaftlich abhängig – daraus entstand der Nord-Süd-Konflikt.'
     },
     {
       id: 'q12',
@@ -325,7 +325,7 @@
       ],
       correct: [0, 2, 3],
       explanation:
-        'Die Schweiz war neutral und weder in der NATO noch im Warschauer Pakt; der UNO trat sie erst 2002 bei. Sie rüstete aber stark auf (Réduit, rund 370\'000 Schutzräume). 1989 wurde die Fichenaffäre bekannt: rund 900\'000 Karteikarten über Menschen und Organisationen. Genf war und ist ein Zentrum der Diplomatie und internationaler Organisationen.'
+        'Die Schweiz war neutral und bewaffnet (Réduit, ca. 370\'000 Schutzräume), überwachte mit ca. 900\'000 Fichen die Bevölkerung und war in Genf Diplomatie-Bühne. NATO: nein; UNO: erst 2002.'
     },
     {
       id: 'q13',
@@ -341,7 +341,7 @@
       ],
       correct: [0, 2],
       explanation:
-        'Die Aussagen zu günstigeren Produkten und zum kulturellen Austausch sind Chancen. Risiken sind brüchige Lieferketten und die Belastung von Umwelt und Klima; dazu kommt die wachsende Ungleichheit zwischen Gewinnern und Verlierern der Globalisierung.'
+        'Chancen: günstige Produkte, Wissen, kultureller Austausch. Risiken: brüchige Lieferketten, Klimabelastung und wachsende Ungleichheit.'
     },
     {
       id: 'q14',
@@ -356,7 +356,7 @@
       ],
       correct: 0,
       explanation:
-        'Flucht ist erzwungen; Motive sind Krieg, Verfolgung, Gewalt, Armut und Klima. Formen sind Binnenflucht, Flucht ins Ausland oder Asyl. UNHCR schützt, leistet Nothilfe und sucht drei dauerhafte Lösungen: Rückkehr, Integration, Neuansiedlung. Über Asyl in der Schweiz entscheidet das SEM, nicht der UNHCR.'
+        'Flucht ist erzwungen (Krieg, Verfolgung, Armut, Klima); Formen: Binnenflucht, Flucht ins Ausland, Asyl. UNHCR schützt und sucht Rückkehr, Integration, Neuansiedlung. Asyl in der Schweiz: SEM.'
     },
     {
       id: 'q15',
@@ -371,7 +371,7 @@
       ],
       correct: 0,
       explanation:
-        '1945 wirkt nach: Das Veto der fünf ständigen Sicherheitsratsmitglieder blockiert bis heute Entscheidungen. Rund 12\'200 Atomwaffen existieren weiter, über 120 Millionen Menschen sind vertrieben, und der Klimawandel verschärft globale Ungleichheit. Deshalb ist 1945 der Anfang unserer Gegenwart.'
+        '1945 wirkt nach: UNO-Veto blockiert, ca. 12\'200 Atomwaffen, über 120 Mio. Vertriebene, Klimawandel und globale Ungleichheit.'
     }
   ];
 
